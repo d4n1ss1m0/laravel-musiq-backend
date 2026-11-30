@@ -20,6 +20,10 @@ make up
 
 The default forwarding address is `0.0.0.0:5433`, which is reachable from the Docker container through `host.docker.internal`. This also exposes the forwarded port on every host interface. Set `SSH_TUNNEL_BIND` in `.env.tunnel` if a different bind address works for your Docker setup.
 
+## Server operations
+
+- [zapret2: запуск, автозагрузка и проверка доступа к YouTube](docs/server-zapret2.md)
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
