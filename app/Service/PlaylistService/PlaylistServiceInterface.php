@@ -6,6 +6,7 @@ use App\DTO\Playlist\CreatePlaylistDTO;
 use App\DTO\Playlist\UpdatePlaylistDTO;
 use App\Enum\PlaylistOrderType;
 use App\Models\Playlist;
+use Illuminate\Support\Collection;
 
 interface PlaylistServiceInterface
 {
@@ -24,4 +25,6 @@ interface PlaylistServiceInterface
     public function removeFromFavourite(int $userId, array $trackIds): void;
 
     public function saveSort(int $userId, string $playlistId, PlaylistOrderType $sort): void;
+
+    public function getPlaylistsForTrack(string $trackId, int $userId): Collection;
 }

@@ -24,17 +24,12 @@ class PlaylistResource extends JsonResource
     public function toArray(Request $request): array
     {
         $imagesArray = [];
-        if ($this->type !== PlaylistTypes::FAVOURITE->getId()) {
+        if ($this->playlistType->name !== PlaylistTypes::FAVOURITE->value) {
             if ($this->image != null) {
                 $imagesArray[] = '/image/playlist/'.$this->image;
             } else {
-                $tracksWithImages = $this->tracks()
-                    ->whereNotNull('tracks.image')
-                    ->where('tracks.image', '!=', '')
-                    ->orderBy('track_playlists.order')
-                    ->limit(4)
-                    ->get(['tracks.image'])
-                    ->pluck(['image'])
+                $tracksWithImages = $this->coverTracks
+                    ->pluck('image')
                     ->toArray();
 
                 if (count($tracksWithImages) > 0) {
@@ -61,6 +56,7 @@ class PlaylistResource extends JsonResource
             'isOwner' => (int) $this->user_id === (int) $request->attributes->get(Fields::USER_ID),
             'sort' => $this->whenHas('sort'),
             'canChangeSort' => $this->whenHas('canChangeSort'),
+            'hasTrack' => $this->whenHas('contains_track'),
             //'tracks' => TrackResource::collection($this->tracks)
         ];
 

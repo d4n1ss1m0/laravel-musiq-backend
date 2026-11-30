@@ -48,5 +48,15 @@ class Playlist extends Model implements MediatekaLibraryable
         return $this->belongsToMany(Track::class, 'track_playlists')->withPivot('order');
     }
 
+    public function coverTracks()
+    {
+        return $this->tracks()
+            ->select('tracks.id', 'tracks.image')
+            ->whereNotNull('tracks.image')
+            ->where('tracks.image', '!=', '')
+            ->orderBy('track_playlists.order')
+            ->limit(4);
+    }
+
 
 }
