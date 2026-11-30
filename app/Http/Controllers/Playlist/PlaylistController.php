@@ -164,4 +164,16 @@ class PlaylistController extends Controller
 
         return $this->success(['message' => 'Order saved']);
     }
+
+    public function getPlaylistsForTrack(string $trackId, Request $request)
+    {
+        $userId = $request->attributes->get(Fields::USER_ID);
+        $playlists = $this->playlistService->getPlaylistsForTrack($trackId, $userId);
+
+        $keyValueArray = [
+            Fields::ITEMS => PlaylistResource::collection($playlists),
+        ];
+
+        return $this->success($keyValueArray);
+    }
 }

@@ -17,7 +17,9 @@ use App\Service\FileService\FileServiceInterface;
 use App\Service\TrackService\TrackServiceInterface;
 use App\Shared\Enums\PlaylistTypes;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PlaylistService implements PlaylistServiceInterface
@@ -281,5 +283,33 @@ class PlaylistService implements PlaylistServiceInterface
             'playlist_id' => $playlist->id,
             'sort' => $sort->value,
         ], ['user_id', 'playlist_id'], ['sort']);
+    }
+
+    public function getPlaylistsForTrack(string $trackId, int $userId): Collection
+    {
+        if (! Str::isUuid($trackId) || ! Track::query()->where('uuid', $trackId)->exists()) {
+            throw new NotFoundException('Track not found');
+        }
+
+        $playlists = Playlist::query()
+            ->where('user_id', $userId)
+            ->with(['playlistType', 'coverTracks'])
+            ->withExists(['tracks as contains_track' => function ($query) use ($trackId) {
+                $query->where('tracks.uuid', $trackId);
+            }])
+            ->orderBy('contains_track', 'desc')
+            ->orderBy('playlists.created_at')
+            ->get();
+
+
+        return $playlists->values();
+    }
+
+    private function getUserPlaylists(int $userId): array
+    {
+        return Playlist::query()
+            ->where('user_id', $userId)
+            ->orderBy('created_at')
+            ->pluck('id')->toArray();
     }
 }

@@ -39,5 +39,9 @@ Route::prefix('playlist')->middleware(\App\Http\Middleware\JwtAuthMiddleware::cl
             });
         });
     Route::post('create', [\App\Http\Controllers\Playlist\PlaylistController::class, 'create']);
+
+    Route::prefix('track')->group(function () {
+        Route::get('/{uuid}', [\App\Http\Controllers\Playlist\PlaylistController::class, 'getPlaylistsForTrack']);
+    });
 });
 
