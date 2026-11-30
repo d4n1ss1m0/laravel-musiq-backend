@@ -59,6 +59,46 @@ use OpenApi\Attributes as OA;
     type: 'object',
 )]
 #[OA\Schema(
+    schema: 'PlaylistForTrack',
+    allOf: [
+        new OA\Schema(ref: '#/components/schemas/Playlist'),
+        new OA\Schema(
+            required: ['hasTrack'],
+            properties: [
+                new OA\Property(
+                    property: 'hasTrack',
+                    description: 'Whether the playlist contains the track specified in the path. Included only in the playlists-for-track response.',
+                    type: 'boolean',
+                    example: true,
+                ),
+            ],
+            type: 'object',
+        ),
+    ],
+)]
+#[OA\Schema(
+    schema: 'PlaylistsForTrackResponse',
+    required: ['data', 'status', 'code'],
+    properties: [
+        new OA\Property(
+            property: 'data',
+            required: ['items'],
+            properties: [
+                new OA\Property(
+                    property: 'items',
+                    description: 'All playlists owned by the authenticated user, including favourite. Playlists containing the track come first; each group is ordered by creation date ascending. No pagination. Empty array when the user has no playlists.',
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/PlaylistForTrack'),
+                ),
+            ],
+            type: 'object',
+        ),
+        new OA\Property(property: 'status', type: 'string', example: 'success'),
+        new OA\Property(property: 'code', type: 'integer', example: 200),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
     schema: 'PlaylistWithTrackStats',
     allOf: [
         new OA\Schema(ref: '#/components/schemas/Playlist'),
