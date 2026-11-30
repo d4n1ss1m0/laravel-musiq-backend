@@ -6,6 +6,47 @@ use OpenApi\Attributes as OA;
 
 class PlaylistPaths
 {
+    #[OA\Get(
+        path: '/playlist/track/{uuid}',
+        summary: 'Get owned playlists with track membership',
+        description: 'Returns a flat items array with hasTrack for each playlist. Only playlists owned by the authenticated user are returned, including favourite. Playlists containing the track come first, then playlists without it; each group is ordered by playlist creation date ascending. No pagination. Track statistics and sorting settings are omitted.',
+        security: [['tokenAuth' => []]],
+        tags: ['Playlist'],
+        parameters: [
+            new OA\Parameter(
+                name: 'uuid',
+                description: 'Track UUID',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(type: 'string', format: 'uuid'),
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Owned playlists with track membership',
+                content: new OA\JsonContent(ref: '#/components/schemas/PlaylistsForTrackResponse'),
+            ),
+            new OA\Response(response: 401, description: 'Unauthorized'),
+            new OA\Response(
+                response: 404,
+                description: 'Track not found or malformed track UUID',
+                content: new OA\JsonContent(
+                    required: ['data', 'status', 'code'],
+                    properties: [
+                        new OA\Property(property: 'data', type: 'string', example: 'Track not found'),
+                        new OA\Property(property: 'status', type: 'string', example: 'error'),
+                        new OA\Property(property: 'code', type: 'integer', example: 404),
+                    ],
+                    type: 'object',
+                ),
+            ),
+        ],
+    )]
+    public function getPlaylistsForTrack(): void
+    {
+    }
+
     #[OA\Patch(
         path: '/playlist/{uuid}/sort',
         summary: 'Save personal playlist sorting preset',
